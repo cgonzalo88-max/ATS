@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATS Colaborativo — Análisis de Trabajo Seguro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="badge-ats" id="headerAtsBadge" style="display:none;">
+          <strong id="headerAtsCode">ATS-0000</strong>
+          <button type="button" id="btnCopyAts" class="btn-icon" title="Copiar N° de ATS">Copiar</button>
+        </span>
+        <div>
+          <h1>ATS Colaborativo</h1>
+          <p class="subtitle" id="headerSubtitle">Análisis de Trabajo Seguro</p>
+        </div>
+      </div>
+      <div class="topbar-actions" id="topbarActions" style="display:none;">
+        <span class="status-pill" id="statusPill">BORRADOR</span>
+        <button type="button" id="btnRefreshNow" class="btn btn-sm btn-outline">Actualizar</button>
+        <button type="button" id="btnGoHome" class="btn btn-sm btn-ghost">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="modeBanner" class="alert alert-info" style="display:none;"></div>
+
+    <!-- PANTALLA DE INICIO -->
+    <section id="viewHome" class="card-grid">
+      <div class="card">
+        <h2>1. Crear nuevo ATS (Encargado / Puntero)</h2>
+        <p class="muted">Generá un N° de ATS para que tu equipo ingrese desde sus propios celulares y vea la planilla en vivo.</p>
+        <button type="button" id="btnCreateAts" class="btn btn-primary btn-block">Crear nuevo ATS</button>
+      </div>
+
+      <div class="card">
+        <h2>2. Unirse con N° de ATS (Técnico participante)</h2>
+        <p class="muted">Ingresá el número que te dio el encargado para leer la planilla y registrar tu participación.</p>
+        <div class="inline-form">
+          <input type="text" id="joinAtsInput" inputmode="numeric" placeholder="Ej: 4821" autocomplete="off" />
+          <button type="button" id="btnJoinAts" class="btn btn-secondary">Ingresar</button>
+        </div>
+      </div>
+
+      <div class="card card-full">
+        <div class="section-head">
+          <h2>ATS guardados</h2>
+          <button type="button" id="btnRefreshList" class="btn btn-sm btn-outline">Recargar lista</button>
+        </div>
+        <div id="savedList" class="saved-list">
+          <p class="muted">No hay ATS cargados todavía.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA PRINCIPAL DEL ATS -->
+    <section id="viewAts" style="display:none;">
+      <div class="role-bar card">
+        <div>
+          <strong>Rol actual:</strong> <span id="roleLabel">Encargado / Puntero</span>
+          <span class="muted" id="autoRefreshLabel"></span>
+        </div>
+        <div class="ats-number-box">
+          <span class="muted">N° DE ATS:</span>
+          <strong id="atsNumberBig">ATS-0000</strong>
+        </div>
+      </div>
+
+      <!-- SECCIÓN A: DATOS GENERALES -->
+      <section class="card">
+        <h2>A. Datos generales del trabajo</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="fTrabajo">Trabajo o actividad *</label>
+            <input type="text" id="fTrabajo" placeholder="Ej: Mantenimiento de tolva" />
+          </div>
+          <div class="field">
+            <label for="fSector">Sector *</label>
+            <input type="text" id="fSector" placeholder="Ej: Taller mecánico / Playa" />
+          </div>
+          <div class="field">
+            <label for="fFechaHora">Fecha y hora *</label>
+            <input type="datetime-local" id="fFechaHora" />
+          </div>
+          <div class="field">
+            <label for="fSupervisor">Supervisor *</label>
+            <input type="text" id="fSupervisor" placeholder="Nombre del supervisor" />
+          </div>
+          <div class="field">
+            <label for="fLider">Responsable de tarea o líder *</label>
+            <input type="text" id="fLider" placeholder="Nombre del responsable" />
+          </div>
+          <div class="field">
+            <label for="fEquipo">Equipo o lugar *</label>
+            <input type="text" id="fEquipo" placeholder="Ej: Camión interno 12" />
+          </div>
+          <div class="field field-full">
+            <label>¿Existe procedimiento? *</label>
+            <div class="segmented" id="procGroup">
+              <button type="button" class="seg-btn" data-val="SI">SÍ</button>
+              <button type="button" class="seg-btn" data-val="NO">NO</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN B: VERIFICACIÓN FOTOGRÁFICA -->
+      <section class="card">
+        <h2>B. Verificación fotográfica de seguridad</h2>
+        <p class="muted">Si la cámara no logra ver bien, se muestra una advertencia y podés repetir la foto o continuar dejando constancia.</p>
+        <div class="photo-grid" id="photoGrid">
+          <!-- Renderizado por JS -->
+        </div>
+      </section>
+
+      <!-- SECCIÓN C: TABLA DE ANÁLISIS DE RIESGO -->
+      <section class="card">
+        <div class="section-head">
+          <h2>C. Análisis de riesgo por pasos</h2>
+          <button type="button" id="btnAddStep" class="btn btn-sm btn-primary">+ Agregar paso</button>
+        </div>
+        <div class="table-wrap">
+          <table class="ats-table" id="stepsTable">
+            <thead>
+              <tr>
+                <th>PASO N°</th>
+                <th>DESCRIPCIÓN DEL PASO</th>
+                <th>PELIGRO</th>
+                <th>RIESGOS ASOCIADOS</th>
+                <th>RIESGO INICIAL</th>
+                <th>MEDIDAS PARA CONTROLAR LOS RIESGOS</th>
+                <th>RIESGO FINAL</th>
+                <th class="col-action">ACCIÓN</th>
+              </tr>
+            </thead>
+            <tbody id="stepsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN D: PARTICIPANTES -->
+      <section class="card">
+        <h2>D. Participantes del ATS</h2>
+        <p class="muted">Cada integrante se carga desde su propio celular usando el N° de ATS. Ese registro reemplaza la firma física.</p>
+
+        <div id="participantFormWrap" class="participant-box">
+          <div class="form-grid">
+            <div class="field">
+              <label for="pNombre">Apellido y nombre *</label>
+              <input type="text" id="pNombre" placeholder="Ej: Pérez, Juan" />
+            </div>
+            <div class="field">
+              <label for="pLegajo">N° legajo o DNI *</label>
+              <input type="text" id="pLegajo" placeholder="Ej: 34567890" />
+            </div>
+          </div>
+          <button type="button" id="btnAddParticipant" class="btn btn-secondary">Registrar mi participación</button>
+        </div>
+
+        <div id="participantDoneMsg" class="alert alert-ok" style="display:none;">
+          Ya cargaste tus datos en este ATS desde este dispositivo.
+        </div>
+
+        <div class="table-wrap">
+          <table class="ats-table participants-table">
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>APELLIDO Y NOMBRE</th>
+                <th>N° LEGAJO O DNI</th>
+              </tr>
+            </thead>
+            <tbody id="participantsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ACCIONES DE ENCARGADO -->
+      <section class="card actions-card" id="ownerActions">
+        <button type="button" id="btnCloseAts" class="btn btn-primary">Cerrar y registrar ATS</button>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" style="display:none;"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
